@@ -157,7 +157,7 @@ class MainActivity : Activity() {
         root.addView(testCard, margin(matchWrap(), 0, 0, 0, 18))
 
         val note = TextView(this).apply {
-            text = "ВАЖНО\nСейчас приложение принимает команды по Wi-Fi и подтверждает их получение. Управление игровыми касаниями пока не подключено."
+            text = "ВАЖНО\nДля отправки касаний включи службу Game Controller Touch Service в настройках специальных возможностей. Сейчас доступны пробные одиночные касания и свайпы; точность зависит от расположения кнопок в игре."
             textSize = 12f
             setTextColor(muted)
             gravity = Gravity.CENTER
@@ -195,7 +195,7 @@ class MainActivity : Activity() {
 
             override fun onMessage(message: String?) {
                 val msg = message ?: ""
-                if (msg.contains("Команда принята")) {
+                if (msg.contains("Тестовая команда принята")) {
                     mainHandler.post {
                         testInfo.text = "✓ УСПЕХ! Приёмник получил тестовую команду."
                         testInfo.setTextColor(green)
