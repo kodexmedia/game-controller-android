@@ -8,11 +8,16 @@ import android.view.Gravity
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import org.java_websocket.client.WebSocketClient
+import org.java_websocket.handshake.ServerHandshake
+import org.json.JSONObject
 import java.net.Inet4Address
 import java.net.NetworkInterface
+import java.net.URI
 
 class MainActivity : Activity() {
     private lateinit var info: TextView
+    private lateinit var testInfo: TextView
     private val mainHandler = Handler(Looper.getMainLooper())
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,7 +45,14 @@ class MainActivity : Activity() {
         info = TextView(this).apply {
             textSize = 16f
             gravity = Gravity.CENTER
-            setPadding(0, 20, 0, 20)
+            setPadding(0, 20, 0, 12)
+        }
+
+        testInfo = TextView(this).apply {
+            text = "Проверка соединения ещё не выполнялась"
+            textSize = 14f
+            gravity = Gravity.CENTER
+            setPadding(0, 8, 0, 12)
         }
 
         val start = Button(this).apply {
@@ -56,11 +68,16 @@ class MainActivity : Activity() {
             setOnClickListener { ReceiverServer.stop(); refresh() }
         }
 
+        val test = Button(this).apply {
+            text = "ПРОВЕРИТЬ СОЕДИНЕНИЕ"
+            setOnClickListener { runSelfTest() }
+        }
+
         val note = TextView(this).apply {
-            text = "После запуска статус изменится на «Запущен». Если порт занят или возникнет ошибка, она появится здесь. Эта версия принимает команды по Wi-Fi, но пока не управляет игровыми касаниями."
+            text = "Проверка подключает приложение само к себе и отправляет тестовую команду. Успех означает, что Wi-Fi-приёмник принимает сообщения. Управление игровыми касаниями в этой версии пока не реализовано."
             textSize = 13f
             gravity = Gravity.CENTER
-            setPadding(0, 24, 0, 0)
+            setPadding(0, 20, 0, 0)
         }
 
         layout.addView(title)
@@ -68,6 +85,8 @@ class MainActivity : Activity() {
         layout.addView(info)
         layout.addView(start)
         layout.addView(stop)
+        layout.addView(test)
+        layout.addView(testInfo)
         layout.addView(note)
         setContentView(layout)
 
@@ -75,6 +94,56 @@ class MainActivity : Activity() {
             mainHandler.post { if (::info.isInitialized) refresh(status) }
         }
         refresh()
+    }
+
+    private fun runSelfTest() {
+        if (!ReceiverServer.running) {
+            testInfo.text = "Сначала нажми «Запустить Wi-Fi приёмник»"
+            return
+        }
+        testInfo.text = "Проверяем соединение…"
+        val client = object : WebSocketClient(URI("ws://127.0.0.1:8765")) {
+            override fun onOpen(handshakedata: ServerHandshake?) {
+                send(JSONObject().put("type", "input").put("kind", "self_test").put("key", "ping").put("pressed", true).toString())
+            }
+
+            override fun onMessage(message: String?) {
+                val msg = message ?: ""
+                if (msg.contains("Команда принята")) {
+                    mainHandler.post { testInfo.text = "✓ УСПЕХ! Приёмник получил тестовую команду." }
+                    close()
+                }
+            }
+
+            override fun onClose(code: Int, reason: String?, remote: Boolean) {
+                // The test result is displayed when the server acknowledges the test command.
+            }
+
+            override fun onError(ex: Exception?) {
+                mainHandler.post {
+                    testInfo.text = "Ошибка проверки: ${ex?.localizedMessage ?: "нет ответа"}"
+                }
+            }
+        }
+        try {
+            client.connect()
+            mainHandler.postDelayed({
+                if (!client.isOpen && testInfo.text == "Проверяем соединение…") {
+                    testInfo.text = "Не удалось подключиться. Проверь, что приёмник запущен."
+                    try { client.close() } catch (_: Exception) {}
+                } else if (client.isOpen && testInfo.text == "Проверяем соединение…") {
+                    testInfo.text = "Подключено, ждём ответ приёмника…"
+                }
+            }, 2500)
+            mainHandler.postDelayed({
+                if (testInfo.text == "Подключено, ждём ответ приёмника…") {
+                    testInfo.text = "Соединение установлено, но ответ не получен."
+                    try { client.close() } catch (_: Exception) {}
+                }
+            }, 6000)
+        } catch (e: Exception) {
+            testInfo.text = "Ошибка проверки: ${e.localizedMessage ?: e.javaClass.simpleName}"
+        }
     }
 
     private fun refresh(status: String = ReceiverServer.status) {
