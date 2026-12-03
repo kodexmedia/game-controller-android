@@ -12,6 +12,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import org.java_websocket.client.WebSocketClient
@@ -39,8 +40,7 @@ class ControllerActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(dp(16), dp(14), dp(16), dp(18))
-            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.rgb(10, 22, 47), navy))
+            background = android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)
         }
         val title = label("GAME CONTROLLER", 23f, Color.WHITE, true)
         root.addView(title)
@@ -79,7 +79,14 @@ class ControllerActivity : Activity() {
         root.addView(grid, LinearLayout.LayoutParams(-1, -2))
         root.addView(label("Удерживай кнопку для непрерывного действия. Джойстики реагируют на движение пальца.", 11f, muted, false),
             params(4, 14, 4, 0))
-        setContentView(root)
+        val scene = FrameLayout(this)
+        scene.addView(SpaceBackdropView(this), FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
+        ))
+        scene.addView(root, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
+        ))
+        setContentView(scene)
     }
 
     private fun buttonRow(parent: LinearLayout, items: List<Pair<String, String>>) {
