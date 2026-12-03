@@ -1,4 +1,3 @@
 <resources>
-    <string name="app_name">Game Controller Receiver</string>
-    <string name="accessibility_description">Receives local gamepad commands. Touch mapping is not yet implemented.</string>
+    <string name="app_name">Game Controller</string>
 </resources>
