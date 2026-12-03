@@ -113,16 +113,16 @@ class ControllerActivity : Activity() {
             socket?.close()
             val raw = address.text.toString().trim().let { if (it.startsWith("ws://")) it else "ws://$it" }
             val client = object : WebSocketClient(URI(raw)) {
-                override fun onOpen(handshakedata: ServerHandshake?) { runOnUiThread { connection.text = "● Подключено"; connection.setTextColor(Color.rgb(58,218,158)) } }
-                override fun onMessage(message: String?) { runOnUiThread { connection.text = "● Связь активна · команда принята" } }
-                override fun onClose(code: Int, reason: String?, remote: Boolean) { runOnUiThread { connection.text = "Соединение закрыто"; connection.setTextColor(muted) } }
-                override fun onError(ex: Exception?) { runOnUiThread { connection.text = "Ошибка подключения: ${ex?.localizedMessage ?: "проверь IP"}"; connection.setTextColor(Color.rgb(255,115,125)) } }
+                override fun onOpen(handshakedata: ServerHandshake?) { runOnUiThread { this@ControllerActivity.connection.text = "● Подключено"; this@ControllerActivity.connection.setTextColor(Color.rgb(58,218,158)) } }
+                override fun onMessage(message: String?) { runOnUiThread { this@ControllerActivity.connection.text = "● Связь активна · команда принята" } }
+                override fun onClose(code: Int, reason: String?, remote: Boolean) { runOnUiThread { this@ControllerActivity.connection.text = "Соединение закрыто"; this@ControllerActivity.connection.setTextColor(muted) } }
+                override fun onError(ex: Exception?) { runOnUiThread { this@ControllerActivity.connection.text = "Ошибка подключения: ${ex?.localizedMessage ?: "проверь IP"}"; this@ControllerActivity.connection.setTextColor(Color.rgb(255,115,125)) } }
             }
             socket = client
-            connection.text = "Подключаемся…"
+            this@ControllerActivity.connection.text = "Подключаемся…"
             client.connect()
         } catch (e: Exception) {
-            connection.text = "Неверный адрес: ${e.localizedMessage}"
+            this@ControllerActivity.connection.text = "Неверный адрес: ${e.localizedMessage}"
         }
     }
 
