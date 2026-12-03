@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Game Controller</string>
+    <string name="accessibility_service_description">Выполняет касания и свайпы по команде пользователя для управления игрой.</string>
 </resources>
