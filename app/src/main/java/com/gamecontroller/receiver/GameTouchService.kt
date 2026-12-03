@@ -48,6 +48,36 @@ class GameTouchService : AccessibilityService() {
         return dispatchGesture(gesture, null, null)
     }
 
+    /**
+     * Prototype mapping for landscape FPS layouts.
+     * These coordinates are defaults only; games with a different HUD need calibration.
+     */
+    fun performGameButton(key: String): Boolean {
+        val point = when (key.lowercase()) {
+            "fire" -> 0.93f to 0.55f
+            "aim" -> 0.91f to 0.75f
+            "jump" -> 0.88f to 0.34f
+            "crouch" -> 0.77f to 0.86f
+            "reload" -> 0.68f to 0.43f
+            "run" -> 0.25f to 0.67f
+            else -> return false
+        }
+        return tapNormalized(point.first, point.second)
+    }
+
+    fun performJoystick(key: String, x: Float, y: Float): Boolean {
+        if (kotlin.math.abs(x) < 0.08f && kotlin.math.abs(y) < 0.08f) return true
+        val center = when (key.lowercase()) {
+            "move" -> 0.15f to 0.78f
+            "look" -> 0.78f to 0.78f
+            else -> return false
+        }
+        val scale = if (key.equals("move", true)) 0.075f else 0.11f
+        val targetX = (center.first + x * scale).coerceIn(0.02f, 0.98f)
+        val targetY = (center.second + y * scale).coerceIn(0.02f, 0.98f)
+        return swipeNormalized(center.first, center.second, targetX, targetY, 220L)
+    }
+
     private fun displaySize(): Pair<Float, Float> {
         val metrics = DisplayMetrics()
         @Suppress("DEPRECATION")
