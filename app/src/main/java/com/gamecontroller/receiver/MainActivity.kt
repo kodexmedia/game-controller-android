@@ -108,6 +108,12 @@ class MainActivity : Activity() {
         statusCard.addView(info, matchWrap())
         root.addView(statusCard, margin(matchWrap(), 0, 0, 0, 18))
 
+        val controllerButton = actionButton("ОТКРЫТЬ ИГРОВОЙ ПУЛЬТ", blue, Color.WHITE)
+        controllerButton.setOnClickListener {
+            startActivity(android.content.Intent(this, ControllerActivity::class.java))
+        }
+        root.addView(controllerButton, margin(matchWidth(), 0, 0, 0, 18))
+
         val actionsLabel = sectionLabel("УПРАВЛЕНИЕ ПРИЁМНИКОМ")
         root.addView(actionsLabel, margin(matchWrap(), 0, 0, 0, 10))
 
