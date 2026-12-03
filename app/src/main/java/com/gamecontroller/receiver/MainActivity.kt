@@ -110,7 +110,13 @@ class MainActivity : Activity() {
         controllerButton.setOnClickListener {
             startActivity(android.content.Intent(this, ControllerActivity::class.java))
         }
-        root.addView(controllerButton, margin(matchWidth(), 0, 0, 0, 18))
+        root.addView(controllerButton, margin(matchWidth(), 0, 0, 0, 10))
+
+        val accessibilityButton = actionButton("ВКЛЮЧИТЬ УПРАВЛЕНИЕ КАСАНИЯМИ", Color.rgb(31, 48, 76), Color.WHITE)
+        accessibilityButton.setOnClickListener {
+            startActivity(android.content.Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        }
+        root.addView(accessibilityButton, margin(matchWidth(), 0, 0, 0, 18))
 
         val actionsLabel = sectionLabel("УПРАВЛЕНИЕ ПРИЁМНИКОМ")
         root.addView(actionsLabel, margin(matchWrap(), 0, 0, 0, 10))
