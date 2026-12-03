@@ -41,10 +41,36 @@ object ReceiverServer {
                         val kind = json.optString("kind")
                         val key = json.optString("key")
                         val pressed = json.optBoolean("pressed")
-                        Log.d("GameReceiver", "input kind=$kind key=$key pressed=$pressed payload=$message")
-                        conn.send(JSONObject().put("type", "status").put("message", "Команда принята: $kind").toString())
+                        val x = json.optDouble("x", 0.0).toFloat().coerceIn(-1f, 1f)
+                        val y = json.optDouble("y", 0.0).toFloat().coerceIn(-1f, 1f)
+
+                        val touch = GameTouchService.instance
+                        val executed = if (touch == null) {
+                            false
+                        } else {
+                            when {
+                                kind == "button" && pressed -> touch.performGameButton(key)
+                                kind == "joystick" && pressed -> touch.performJoystick(key, x, y)
+                                else -> true // release notifications do not need a separate gesture in this prototype
+                            }
+                        }
+
+                        val messageText = when {
+                            touch == null -> "Команда получена; включи службу касаний"
+                            executed -> "Касание отправлено: $key"
+                            else -> "Не удалось отправить касание"
+                        }
+                        Log.d("GameReceiver", "input kind=$kind key=$key pressed=$pressed x=$x y=$y executed=$executed")
+                        conn.send(JSONObject()
+                            .put("type", "status")
+                            .put("message", messageText)
+                            .put("executed", executed)
+                            .toString())
                     } catch (e: Exception) {
                         Log.e("GameReceiver", "Bad input", e)
+                        try {
+                            conn.send(JSONObject().put("type", "error").put("message", e.localizedMessage ?: "Bad input").toString())
+                        } catch (_: Exception) {}
                     }
                 }
 
