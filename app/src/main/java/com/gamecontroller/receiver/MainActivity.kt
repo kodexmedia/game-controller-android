@@ -10,6 +10,7 @@ import android.os.Looper
 import android.view.Gravity
 import android.view.View
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -45,10 +46,7 @@ class MainActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(22), dp(18), dp(22), dp(24))
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.rgb(10, 22, 47), bg, Color.rgb(5, 10, 22))
-            )
+            background = android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)
         }
 
         val scroll = ScrollView(this).apply {
@@ -162,7 +160,14 @@ class MainActivity : Activity() {
         }
         root.addView(note, matchWrap())
 
-        setContentView(scroll)
+        val scene = FrameLayout(this)
+        scene.addView(SpaceBackdropView(this), FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
+        ))
+        scene.addView(scroll, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
+        ))
+        setContentView(scene)
         ReceiverServer.onStatusChanged = { status ->
             mainHandler.post { if (::info.isInitialized) refresh(status) }
         }
