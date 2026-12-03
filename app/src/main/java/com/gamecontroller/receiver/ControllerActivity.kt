@@ -191,9 +191,7 @@ class ControllerActivity : Activity() {
                     true
                 }
             }
-            val lp = if (compact) LinearLayout.LayoutParams(0, 0, 1f).apply {
-                weight = 1f
-                height = dp(54)
+            val lp = if (compact) LinearLayout.LayoutParams(0, dp(54), 1f).apply {
                 setMargins(dp(3), dp(5), dp(3), dp(5))
             } else LinearLayout.LayoutParams(0, dp(height), 1f).apply {
                 setMargins(dp(3), dp(4), dp(3), dp(4))
@@ -211,16 +209,16 @@ class ControllerActivity : Activity() {
             val raw = address.text.toString().trim().let { if (it.startsWith("ws://")) it else "ws://$it" }
             val client = object : WebSocketClient(URI(raw)) {
                 override fun onOpen(handshakedata: ServerHandshake?) {
-                    runOnUiThread { connection.text = "● Подключено"; connection.setTextColor(Color.rgb(58,218,158)) }
+                    runOnUiThread { this@ControllerActivity.connection.text = "● Подключено"; this@ControllerActivity.connection.setTextColor(Color.rgb(58,218,158)) }
                 }
                 override fun onMessage(message: String?) {
-                    runOnUiThread { connection.text = "● Связь активна · команда принята" }
+                    runOnUiThread { this@ControllerActivity.connection.text = "● Связь активна · команда принята" }
                 }
                 override fun onClose(code: Int, reason: String?, remote: Boolean) {
-                    runOnUiThread { connection.text = "Соединение закрыто"; connection.setTextColor(muted) }
+                    runOnUiThread { this@ControllerActivity.connection.text = "Соединение закрыто"; this@ControllerActivity.connection.setTextColor(muted) }
                 }
                 override fun onError(ex: Exception?) {
-                    runOnUiThread { connection.text = "Ошибка подключения: ${ex?.localizedMessage ?: "проверь IP"}"; connection.setTextColor(Color.rgb(255,115,125)) }
+                    runOnUiThread { this@ControllerActivity.connection.text = "Ошибка подключения: ${ex?.localizedMessage ?: "проверь IP"}"; this@ControllerActivity.connection.setTextColor(Color.rgb(255,115,125)) }
                 }
             }
             socket = client
