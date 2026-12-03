@@ -160,7 +160,7 @@ class ControllerActivity : Activity() {
     }
 
     private fun makeJoystick(name: String): JoystickView =
-        JoystickView(name) { x, y -> send("joystick", name.lowercase(), true, x, y) }
+        JoystickView(name) { x, y, active -> send("joystick", name.lowercase(), active, x, y) }
 
     private fun makeButtonGrid(compact: Boolean): LinearLayout {
         val grid = LinearLayout(this).apply {
@@ -235,7 +235,7 @@ class ControllerActivity : Activity() {
         try { if (socket?.isOpen == true) socket?.send(data.toString()) } catch (_: Exception) {}
     }
 
-    private inner class JoystickView(private val name: String, private val move: (Float, Float) -> Unit) : View(this@ControllerActivity) {
+    private inner class JoystickView(private val name: String, private val move: (Float, Float, Boolean) -> Unit) : View(this@ControllerActivity) {
         private val p = Paint(Paint.ANTI_ALIAS_FLAG)
         private var dx = 0f
         private var dy = 0f
@@ -294,14 +294,14 @@ class ControllerActivity : Activity() {
                     dx = x
                     dy = y
                     pointerDown = true
-                    move(dx, dy)
+                    move(dx, dy, true)
                     invalidate()
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     dx = 0f
                     dy = 0f
                     pointerDown = false
-                    move(0f, 0f)
+                    move(0f, 0f, false)
                     invalidate()
                 }
             }
