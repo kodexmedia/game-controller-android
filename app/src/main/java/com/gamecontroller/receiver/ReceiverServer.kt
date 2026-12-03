@@ -45,7 +45,10 @@ object ReceiverServer {
                         val y = json.optDouble("y", 0.0).toFloat().coerceIn(-1f, 1f)
 
                         val touch = GameTouchService.instance
-                        val executed = if (touch == null) {
+                        val isSelfTest = kind == "self_test"
+                        val executed = if (isSelfTest) {
+                            true
+                        } else if (touch == null) {
                             false
                         } else {
                             when {
@@ -56,6 +59,7 @@ object ReceiverServer {
                         }
 
                         val messageText = when {
+                            isSelfTest -> "Тестовая команда принята"
                             touch == null -> "Команда получена; включи службу касаний"
                             executed -> "Касание отправлено: $key"
                             else -> "Не удалось отправить касание"
