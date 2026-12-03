@@ -149,7 +149,7 @@ class ControllerActivity : Activity() {
                 MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
                     var x = (e.x - cx) / radius
                     var y = (e.y - cy) / radius
-                    val len = hypot(x, y)
+                    val len = hypot(x.toDouble(), y.toDouble()).toFloat()
                     if (len > 1f) { x /= len; y /= len }
                     dx = x; dy = y; active = true
                     move(dx, dy); invalidate()
