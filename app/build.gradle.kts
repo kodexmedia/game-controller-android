@@ -1,3 +1,5 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -16,7 +18,7 @@ val stableKeystoreFile = if (
 ) {
     layout.buildDirectory.file("signing/game-controller-release.jks").get().asFile.apply {
         parentFile.mkdirs()
-        writeBytes(java.util.Base64.getDecoder().decode(stableKeystoreBase64))
+        writeBytes(Base64.getDecoder().decode(stableKeystoreBase64))
     }
 } else null
 
