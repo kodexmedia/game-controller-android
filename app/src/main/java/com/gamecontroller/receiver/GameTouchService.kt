@@ -48,10 +48,6 @@ class GameTouchService : AccessibilityService() {
         return dispatchGesture(gesture, null, null)
     }
 
-    /**
-     * Prototype mapping for landscape FPS layouts.
-     * These coordinates are defaults only; games with a different HUD need calibration.
-     */
     fun performGameButton(key: String): Boolean {
         val point = when (key.lowercase()) {
             "fire" -> 0.93f to 0.55f
@@ -65,18 +61,29 @@ class GameTouchService : AccessibilityService() {
         return tapNormalized(point.first, point.second)
     }
 
+    /**
+     * Directional drag prototype. This uses Android accessibility gestures,
+     * not a hardware gamepad axis. New gesture updates can replace an active
+     * gesture; simultaneous multi-touch is not guaranteed by this bridge.
+     */
     fun performJoystick(key: String, x: Float, y: Float): Boolean {
-        if (kotlin.math.abs(x) < 0.08f && kotlin.math.abs(y) < 0.08f) return true
         val center = when (key.lowercase()) {
             "move" -> 0.15f to 0.78f
             "look" -> 0.78f to 0.78f
             else -> return false
         }
-        val scale = if (key.equals("move", true)) 0.075f else 0.11f
-        val targetX = (center.first + x * scale).coerceIn(0.02f, 0.98f)
-        val targetY = (center.second + y * scale).coerceIn(0.02f, 0.98f)
-        return swipeNormalized(center.first, center.second, targetX, targetY, 220L)
+        val magnitude = kotlin.math.hypot(x.toDouble(), y.toDouble()).toFloat()
+        if (magnitude < 0.06f) return true
+        val nx = x.coerceIn(-1f, 1f)
+        val ny = y.coerceIn(-1f, 1f)
+        val scale = if (key.equals("move", true)) 0.085f else 0.13f
+        val targetX = (center.first + nx * scale).coerceIn(0.02f, 0.98f)
+        val targetY = (center.second + ny * scale).coerceIn(0.02f, 0.98f)
+        return swipeNormalized(center.first, center.second, targetX, targetY, 420L)
     }
+
+    fun releaseJoystick(key: String): Boolean =
+        key.equals("move", true) || key.equals("look", true)
 
     private fun displaySize(): Pair<Float, Float> {
         val metrics = DisplayMetrics()
