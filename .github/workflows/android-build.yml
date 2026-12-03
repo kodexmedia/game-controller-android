@@ -1,4 +1,5 @@
 name: Build Android Receiver APK
+# Rebuild after stable signing secrets were configured
 
 on:
   workflow_dispatch:
