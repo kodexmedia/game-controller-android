@@ -54,14 +54,16 @@ object ReceiverServer {
                             when {
                                 kind == "button" && pressed -> touch.performGameButton(key)
                                 kind == "joystick" && pressed -> touch.performJoystick(key, x, y)
-                                else -> true // release notifications do not need a separate gesture in this prototype
+                                kind == "joystick" && !pressed -> touch.releaseJoystick(key)
+                                else -> true
                             }
                         }
 
                         val messageText = when {
                             isSelfTest -> "Тестовая команда принята"
                             touch == null -> "Команда получена; включи службу касаний"
-                            executed -> "Касание отправлено: $key"
+                            kind == "joystick" && !pressed -> "Стик отпущен: $key"
+                            executed -> "Жест отправлен: $key"
                             else -> "Не удалось отправить касание"
                         }
                         Log.d("GameReceiver", "input kind=$kind key=$key pressed=$pressed x=$x y=$y executed=$executed")
