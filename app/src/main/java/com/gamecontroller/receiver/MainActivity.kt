@@ -2,6 +2,8 @@ package com.gamecontroller.receiver
 
 import android.app.Activity
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
 import android.widget.Button
 import android.widget.LinearLayout
@@ -11,6 +13,7 @@ import java.net.NetworkInterface
 
 class MainActivity : Activity() {
     private lateinit var info: TextView
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,23 +44,20 @@ class MainActivity : Activity() {
         }
 
         val start = Button(this).apply {
-            text = "Запустить Wi-Fi приёмник"
+            text = "ЗАПУСТИТЬ WI-FI ПРИЁМНИК"
             setOnClickListener {
-                ReceiverServer.start(this@MainActivity)
+                ReceiverServer.start()
                 refresh()
             }
         }
 
         val stop = Button(this).apply {
-            text = "Остановить приёмник"
-            setOnClickListener {
-                ReceiverServer.stop()
-                refresh()
-            }
+            text = "ОСТАНОВИТЬ ПРИЁМНИК"
+            setOnClickListener { ReceiverServer.stop(); refresh() }
         }
 
         val note = TextView(this).apply {
-            text = "Приёмник получает команды по локальной сети и отображает их в журнале. Автоматическое управление игрой в этой версии пока не реализовано."
+            text = "После запуска статус изменится на «Запущен». Если порт занят или возникнет ошибка, она появится здесь. Эта версия принимает команды по Wi-Fi, но пока не управляет игровыми касаниями."
             textSize = 13f
             gravity = Gravity.CENTER
             setPadding(0, 24, 0, 0)
@@ -70,12 +70,15 @@ class MainActivity : Activity() {
         layout.addView(stop)
         layout.addView(note)
         setContentView(layout)
+
+        ReceiverServer.onStatusChanged = { status ->
+            mainHandler.post { if (::info.isInitialized) refresh(status) }
+        }
         refresh()
     }
 
-    private fun refresh() {
-        info.text = "Адрес WebSocket: ws://${localIp()}:8765\n" +
-            "Приёмник: ${if (ReceiverServer.running) "запущен" else "остановлен"}"
+    private fun refresh(status: String = ReceiverServer.status) {
+        info.text = "Адрес WebSocket: ws://${localIp()}:8765\nПриёмник: $status"
     }
 
     private fun localIp(): String {
@@ -92,5 +95,10 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         if (::info.isInitialized) refresh()
+    }
+
+    override fun onDestroy() {
+        ReceiverServer.onStatusChanged = null
+        super.onDestroy()
     }
 }
